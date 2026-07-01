@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Modifier secretaire')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{layout :: sidebar('secretaries')}"></aside>
+    <div class="main-pane">
+        <header th:replace="~{layout :: topbar('Modifier secretaire')}"></header>
+        <main class="content">
+            <section class="page-heading">
+                <h1>Modifier un compte secretaire</h1>
+                <p th:text="${secretary.username}">secretaire</p>
+            </section>
+
+            <section class="panel pad" style="max-width: 520px">
+                <div class="notice notice-red" th:if="${error}" th:text="${error}"></div>
+
+                <form th:action="@{/secretaries/edit/{id}(id=${secretary.id})}" th:object="${form}" method="post">
+                    <div class="form-row">
+                        <label>Nom d'utilisateur</label>
+                        <input type="text" th:field="*{username}" autocomplete="username" required>
+                    </div>
+                    <div class="form-row">
+                        <label>Nouveau mot de passe</label>
+                        <input type="password" th:field="*{password}" autocomplete="new-password"
+                               placeholder="Laisser vide pour garder l'ancien">
+                    </div>
+                    <div class="form-row">
+                        <label>Role</label>
+                        <input type="text" value="SECRETAIRE" readonly>
+                    </div>
+                    <div class="form-actions">
+                        <a href="/secretaries" class="btn btn-outline">Annuler</a>
+                        <button type="submit" class="btn btn-primary">Enregistrer</button>
+                    </div>
+                </form>
+            </section>
+        </main>
+    </div>
+</div>
+</body>
+</html>

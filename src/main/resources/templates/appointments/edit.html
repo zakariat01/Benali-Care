@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Modifier le statut')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{layout :: sidebar('appointments')}"></aside>
+    <div class="main-pane">
+        <header th:replace="~{layout :: topbar('Modifier le statut')}"></header>
+        <main class="content">
+            <section class="page-heading">
+                <h1>Modifier le statut</h1>
+                <p>Choisissez le nouveau statut du rendez-vous</p>
+            </section>
+
+            <section class="panel pad status-form">
+                <div class="appointment-summary">
+                    <span class="muted" th:text="'Rendez-vous #' + ${appointment.id}">Rendez-vous #2</span><br>
+                    <strong th:text="${appointment.patientName}">Fatima Zohra El Amrani</strong><br>
+                    <span class="muted"
+                          th:text="'Dr. ' + ${appointment.doctor.lastName} + ' - ' + ${#temporals.format(appointment.appointmentDate, 'dd/MM/yyyy HH:mm')}">
+                        Dr. Idrissi - 26/04/2025 10:30
+                    </span><br>
+                    <span class="badge"
+                          th:classappend="${' status-' + appointment.status.name().toLowerCase()}"
+                          th:text="${appointment.status}">SCHEDULED</span>
+                </div>
+
+                <p><strong>Nouveau statut :</strong></p>
+                <div class="notice notice-red" th:if="${error}" th:text="${error}"></div>
+
+                <form th:action="@{/appointments/edit/{id}(id=${appointment.id})}" method="post">
+                    <div class="choice-row">
+                        <label class="btn btn-success-choice">
+                            <input type="radio" name="status" value="DONE" checked>
+                            DONE<br><small>Consultation terminee</small>
+                        </label>
+                        <label class="btn btn-danger-choice">
+                            <input type="radio" name="status" value="CANCELLED">
+                            CANCELLED<br><small>Rendez-vous annule</small>
+                        </label>
+                    </div>
+                    <div class="notice notice-orange">
+                        Une fois modifie, le statut ne pourra plus etre change.
+                    </div>
+                    <div class="form-actions">
+                        <a href="/appointments" class="btn btn-outline">Annuler</a>
+                        <button type="submit" class="btn btn-primary">Confirmer</button>
+                    </div>
+                </form>
+            </section>
+        </main>
+    </div>
+</div>
+</body>
+</html>

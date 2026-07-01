@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="https://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(pageTitle)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${pageTitle} + ' - Benali Care'">Benali Care</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <script sec:authorize="isAuthenticated()">
+        localStorage.setItem('benaliCare.authenticated', 'true');
+        sessionStorage.removeItem('benaliCare.authCheck');
+    </script>
+</head>
+<body>
+<aside th:fragment="sidebar(active)" class="sidebar">
+    <div class="brand">
+        <a href="/">Benali Care</a>
+        <span>Systeme de rendez-vous</span>
+    </div>
+    <nav class="side-nav">
+        <a href="/" th:classappend="${active == 'dashboard'} ? ' active' : ''">Tableau de bord</a>
+        <a href="/doctors" th:classappend="${active == 'doctors'} ? ' active' : ''" sec:authorize="hasRole('ADMIN')">Medecins</a>
+        <a href="/appointments" th:classappend="${active == 'appointments'} ? ' active' : ''">Rendez-vous</a>
+        <a href="/secretaries" th:classappend="${active == 'secretaries'} ? ' active' : ''" sec:authorize="hasRole('ADMIN')">Secretaires</a>
+        <form th:action="@{/logout}" method="post" class="logout-form" sec:authorize="isAuthenticated()">
+            <button type="submit" class="logout-button">Se deconnecter</button>
+        </form>
+    </nav>
+</aside>
+
+<header th:fragment="topbar(title)" class="topbar">
+    <strong th:text="${title}">Benali Care</strong>
+    <div class="top-user" sec:authorize="isAuthenticated()">
+        <span sec:authentication="name">admin</span>
+        <span class="avatar">SB</span>
+    </div>
+    <div class="top-user" sec:authorize="!isAuthenticated()">
+        <span>Non connecte</span>
+        <span class="avatar">?</span>
+    </div>
+</header>
+</body>
+</html>

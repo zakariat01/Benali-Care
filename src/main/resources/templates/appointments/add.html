@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Nouveau rendez-vous')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{layout :: sidebar('appointments')}"></aside>
+    <div class="main-pane">
+        <header th:replace="~{layout :: topbar('Nouveau rendez-vous')}"></header>
+        <main class="content">
+            <section class="page-heading">
+                <h1>Nouveau rendez-vous</h1>
+                <p>Le statut sera automatiquement defini a SCHEDULED</p>
+            </section>
+
+            <section class="panel pad">
+                <form th:action="@{/appointments/add}" th:object="${dto}" method="post">
+                    <div class="form-grid">
+                        <div class="form-row">
+                            <label>Nom du patient</label>
+                            <input type="text" th:field="*{patientName}" placeholder="ex: Karim Mansouri" required>
+                        </div>
+                        <div class="form-row">
+                            <label>Telephone du patient</label>
+                            <input type="text" th:field="*{patientPhone}" placeholder="ex: 0612345678">
+                        </div>
+                        <div class="form-row">
+                            <label>Medecin</label>
+                            <select th:field="*{doctorId}" required>
+                                <option value="">-- Choisir un medecin --</option>
+                                <option th:each="d : ${doctors}" th:value="${d.id}"
+                                        th:text="'Dr. ' + ${d.firstName} + ' ' + ${d.lastName} + ' (' + ${d.specialty.name} + ')'"></option>
+                            </select>
+                        </div>
+                        <div class="form-row">
+                            <label>Date et heure</label>
+                            <input type="datetime-local" th:field="*{appointmentDate}" required>
+                        </div>
+                        <div class="form-row full">
+                            <label>Statut</label>
+                            <input type="text" value="SCHEDULED" readonly>
+                        </div>
+                    </div>
+
+                    <div class="notice notice-green" th:unless="${error}">
+                        Le rendez-vous ne peut pas etre cree dans le passe. La date doit etre ulterieure a aujourd'hui.
+                    </div>
+                    <div class="notice notice-red" th:if="${error}" th:text="${error}"></div>
+
+                    <div class="form-actions">
+                        <a href="/appointments" class="btn btn-outline">Annuler</a>
+                        <button type="submit" class="btn btn-primary">Confirmer le rendez-vous</button>
+                    </div>
+                </form>
+            </section>
+        </main>
+    </div>
+</div>
+</body>
+</html>

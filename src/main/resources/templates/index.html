@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="https://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout :: head('Tableau de bord')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{layout :: sidebar('dashboard')}"></aside>
+    <div class="main-pane">
+        <header th:replace="~{layout :: topbar('Tableau de bord')}"></header>
+        <main class="content">
+            <section class="page-heading">
+                <h1>Tableau de bord</h1>
+                <p th:text="|Bienvenue, aujourd'hui c'est le ${#temporals.format(currentDate, 'dd/MM/yyyy')}|">
+                    Bienvenue
+                </p>
+            </section>
+
+            <section class="stats-grid">
+                <article class="stat-card">
+                    <span>Medecins</span>
+                    <strong th:text="${totalDoctors}">0</strong>
+                    <small>actifs dans la clinique</small>
+                </article>
+                <article class="stat-card">
+                    <span>RDV aujourd'hui</span>
+                    <strong class="text-green" th:text="${todayAppointments.size()}">0</strong>
+                    <small>rendez-vous du jour</small>
+                </article>
+                <article class="stat-card">
+                    <span>En attente</span>
+                    <strong th:text="${pendingCount}">0</strong>
+                    <small>statut SCHEDULED</small>
+                </article>
+                <article class="stat-card">
+                    <span>Annules</span>
+                    <strong th:text="${cancelledCount}">0</strong>
+                    <small>rendez-vous annules</small>
+                </article>
+            </section>
+
+            <h2 class="section-title">Rendez-vous du jour</h2>
+            <section class="panel">
+                <table class="table">
+                    <tbody>
+                    <tr th:each="a : ${todayAppointments}">
+                        <td class="time" th:text="${#temporals.format(a.appointmentDate, 'HH:mm')}">09:00</td>
+                        <td>
+                            <strong th:text="${a.patientName}">Patient</strong><br>
+                            <span class="muted" th:text="'Dr. ' + ${a.doctor.lastName} + ' - ' + ${a.doctor.specialty.name}">
+                                Dr. Benali - Cardiologie
+                            </span>
+                        </td>
+                        <td style="text-align: right">
+                            <span class="badge"
+                                  th:classappend="${' status-' + a.status.name().toLowerCase()}"
+                                  th:text="${a.status}">SCHEDULED</span>
+                        </td>
+                    </tr>
+                    <tr th:if="${todayAppointments.empty}">
+                        <td class="empty-state">Aucun rendez-vous aujourd'hui</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </section>
+        </main>
+    </div>
+</div>
+</body>
+</html>

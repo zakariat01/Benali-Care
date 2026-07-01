@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Ajouter medecin')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{layout :: sidebar('doctors')}"></aside>
+    <div class="main-pane">
+        <header th:replace="~{layout :: topbar('Ajouter medecin')}"></header>
+        <main class="content">
+            <section class="page-heading">
+                <h1>Ajouter un medecin</h1>
+                <p>Associez chaque medecin a une specialite.</p>
+            </section>
+
+            <section class="panel pad" style="max-width: 640px">
+                <form th:action="@{/doctors/add}" th:object="${dto}" method="post">
+                    <div class="form-grid">
+                        <div class="form-row">
+                            <label>Prenom</label>
+                            <input type="text" th:field="*{firstName}" required>
+                        </div>
+                        <div class="form-row">
+                            <label>Nom</label>
+                            <input type="text" th:field="*{lastName}" required>
+                        </div>
+                        <div class="form-row">
+                            <label>Telephone</label>
+                            <input type="text" th:field="*{phone}">
+                        </div>
+                        <div class="form-row">
+                            <label>Specialite</label>
+                            <select th:field="*{specialtyId}" required>
+                                <option value="">-- Choisir une specialite --</option>
+                                <option th:each="s : ${specialties}" th:value="${s.id}" th:text="${s.name}"></option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <a href="/doctors" class="btn btn-outline">Annuler</a>
+                        <button type="submit" class="btn btn-primary">Enregistrer</button>
+                    </div>
+                </form>
+            </section>
+        </main>
+    </div>
+</div>
+</body>
+</html>

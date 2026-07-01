@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Secretaires')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{layout :: sidebar('secretaries')}"></aside>
+    <div class="main-pane">
+        <header th:replace="~{layout :: topbar('Secretaires')}"></header>
+        <main class="content">
+            <section class="toolbar">
+                <div class="page-heading">
+                    <h1>Comptes secretaires</h1>
+                    <p th:text="${secretaries.size()} + ' comptes secretaires'">0 comptes secretaires</p>
+                </div>
+                <a href="/secretaries/add" class="btn btn-primary">+ Ajouter un compte</a>
+            </section>
+
+            <div class="notice notice-green" th:if="${success}" th:text="${success}"></div>
+            <div class="notice notice-red" th:if="${error}" th:text="${error}"></div>
+
+            <section class="panel">
+                <table class="table">
+                    <thead>
+                    <tr>
+                        <th>Utilisateur</th>
+                        <th>Role</th>
+                        <th>Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="s : ${secretaries}">
+                        <td>
+                            <strong th:text="${s.username}">secretaire</strong>
+                        </td>
+                        <td>
+                            <span class="badge status-scheduled" th:text="${s.role}">SECRETAIRE</span>
+                        </td>
+                        <td>
+                            <div class="doctor-actions">
+                                <a th:href="@{/secretaries/edit/{id}(id=${s.id})}" class="btn btn-outline">Modifier</a>
+                                <a th:href="@{/secretaries/delete/{id}(id=${s.id})}"
+                                   class="btn btn-danger-outline"
+                                   onclick="return confirm('Supprimer ce compte secretaire ?')">Supprimer</a>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr th:if="${secretaries.empty}">
+                        <td colspan="3" class="empty-state">Aucun compte secretaire</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </section>
+        </main>
+    </div>
+</div>
+</body>
+</html>

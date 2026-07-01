@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Connexion')}"></head>
+<body class="login-page">
+<main class="login-screen">
+    <section class="login-card">
+        <h1>Benali Care</h1>
+        <p>Connectez-vous a votre espace</p>
+
+        <div class="notice notice-red" th:if="${param.error}">
+            Identifiants invalides.
+        </div>
+        <div class="notice notice-green" th:if="${param.logout}">
+            Vous etes deconnecte.
+        </div>
+
+        <form th:action="@{/login}" method="post" id="loginForm">
+            <div class="login-tabs" role="tablist" aria-label="Type de compte">
+                <button type="button"
+                        class="login-tab"
+                        data-role="admin"
+                        th:classappend="${activeLoginRole == 'admin'} ? ' active' : ''">Admin</button>
+                <button type="button"
+                        class="login-tab"
+                        data-role="secretary"
+                        th:classappend="${activeLoginRole == 'secretary'} ? ' active' : ''">Secretaire</button>
+            </div>
+            <input type="hidden" name="selectedRole" id="selectedRole" th:value="${activeLoginRole}">
+            <div class="form-row">
+                <label>Nom d'utilisateur</label>
+                <input type="text" name="username" id="usernameInput" autocomplete="username" required autofocus>
+            </div>
+            <div class="form-row">
+                <label>Mot de passe</label>
+                <input type="password" name="password" autocomplete="current-password" required>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%">Se connecter</button>
+        </form>
+    </section>
+</main>
+
+<script>
+    const loginParams = new URLSearchParams(window.location.search);
+    const hasLoginMessage = loginParams.has('error') || loginParams.has('logout');
+
+    if (hasLoginMessage) {
+        localStorage.removeItem('benaliCare.authenticated');
+        sessionStorage.removeItem('benaliCare.authCheck');
+    }
+
+    if (!hasLoginMessage
+        && localStorage.getItem('benaliCare.authenticated') === 'true'
+        && sessionStorage.getItem('benaliCare.authCheck') !== 'true') {
+        sessionStorage.setItem('benaliCare.authCheck', 'true');
+        window.location.replace('/');
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', () => {
+        sessionStorage.removeItem('benaliCare.authCheck');
+    });
+
+    const selectedRoleInput = document.getElementById('selectedRole');
+    const usernameInput = document.getElementById('usernameInput');
+    const tabs = Array.from(document.querySelectorAll('.login-tab'));
+
+    function activateRole(role) {
+        selectedRoleInput.value = role;
+        tabs.forEach((tab) => {
+            tab.classList.toggle('active', tab.dataset.role === role);
+            tab.setAttribute('aria-selected', String(tab.dataset.role === role));
+        });
+        usernameInput.placeholder = role === 'admin' ? 'admin' : 'nom du secretaire';
+    }
+
+    tabs.forEach((tab) => {
+        tab.addEventListener('click', () => activateRole(tab.dataset.role));
+    });
+
+    activateRole(selectedRoleInput.value || 'admin');
+</script>
+</body>
+</html>

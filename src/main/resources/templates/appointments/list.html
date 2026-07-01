@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Rendez-vous')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{layout :: sidebar('appointments')}"></aside>
+    <div class="main-pane">
+        <header th:replace="~{layout :: topbar('Rendez-vous')}"></header>
+        <main class="content">
+            <section class="toolbar">
+                <div class="page-heading">
+                    <h1>Liste des rendez-vous</h1>
+                    <p>Tous les rendez-vous enregistres dans le systeme</p>
+                </div>
+                <a href="/appointments/add" class="btn btn-primary">+ Nouveau rendez-vous</a>
+            </section>
+
+            <form class="filters" method="get" th:action="@{/appointments}">
+                <input type="search" name="name" placeholder="Rechercher par patient..."
+                       th:value="${filterName}">
+                <input type="date" name="date" th:value="${filterDate}">
+                <select name="status">
+                    <option value="">Tous les statuts</option>
+                    <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}"
+                            th:selected="${filterStatus == s}"></option>
+                </select>
+                <select name="doctorId">
+                    <option value="">Tous les medecins</option>
+                    <option th:each="d : ${doctors}" th:value="${d.id}"
+                            th:text="'Dr. ' + ${d.lastName}"
+                            th:selected="${filterDoctorId == d.id}"></option>
+                </select>
+                <button type="submit" class="btn btn-primary">Filtrer</button>
+            </form>
+
+            <section class="panel">
+                <table class="table">
+                    <thead>
+                    <tr>
+                        <th>Patient</th>
+                        <th>Telephone</th>
+                        <th>Date & Heure</th>
+                        <th>Medecin</th>
+                        <th>Statut</th>
+                        <th>Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="a : ${appointments}">
+                        <td th:text="${a.patientName}">Patient</td>
+                        <td th:text="${a.patientPhone}">0612 111 222</td>
+                        <td th:text="${#temporals.format(a.appointmentDate, 'dd/MM/yyyy HH:mm')}">26/04/2025 09:00</td>
+                        <td th:text="'Dr. ' + ${a.doctor.lastName}">Dr. Benali</td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${' status-' + a.status.name().toLowerCase()}"
+                                  th:text="${a.status}">SCHEDULED</span>
+                        </td>
+                        <td>
+                            <a th:if="${a.status.name() == 'SCHEDULED'}"
+                               th:href="@{/appointments/edit/{id}(id=${a.id})}"
+                               class="btn btn-outline">Modifier</a>
+                            <span th:unless="${a.status.name() == 'SCHEDULED'}"
+                                  class="btn btn-outline disabled">Modifier</span>
+                        </td>
+                    </tr>
+                    <tr th:if="${appointments.empty}">
+                        <td colspan="6" class="empty-state">Aucun rendez-vous trouve</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </section>
+        </main>
+    </div>
+</div>
+</body>
+</html>

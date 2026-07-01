@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Medecins')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{layout :: sidebar('doctors')}"></aside>
+    <div class="main-pane">
+        <header th:replace="~{layout :: topbar('Medecins')}"></header>
+        <main class="content">
+            <section class="toolbar">
+                <div class="page-heading">
+                    <h1>Liste des medecins</h1>
+                    <p th:text="${doctors.size()} + ' medecins enregistres dans la clinique'">
+                        0 medecins enregistres dans la clinique
+                    </p>
+                </div>
+                <a href="/doctors/add" class="btn btn-primary">+ Ajouter un medecin</a>
+            </section>
+
+            <div class="notice notice-red" th:if="${error}" th:text="${error}"></div>
+
+            <section class="doctor-list">
+                <article class="doctor-card" th:each="d : ${doctors}">
+                    <span class="avatar"
+                          th:text="${#strings.substring(d.firstName,0,1) + #strings.substring(d.lastName,0,1)}">SB</span>
+                    <div>
+                        <h2 th:text="'Dr. ' + ${d.firstName} + ' ' + ${d.lastName}">Dr. Safia Benali</h2>
+                        <span class="badge status-scheduled" th:text="${d.specialty.name}">Cardiologie</span><br>
+                        <span class="muted" th:text="${d.phone}">0612345678</span>
+                    </div>
+                    <div class="doctor-actions">
+                        <a th:href="@{/doctors/edit/{id}(id=${d.id})}" class="btn btn-outline">Modifier</a>
+                        <a th:href="@{/doctors/delete/{id}(id=${d.id})}"
+                           class="btn btn-danger-outline"
+                           onclick="return confirm('Supprimer ce medecin ?')">Supprimer</a>
+                    </div>
+                </article>
+                <div class="panel empty-state" th:if="${doctors.empty}">Aucun medecin enregistre</div>
+            </section>
+        </main>
+    </div>
+</div>
+</body>
+</html>
